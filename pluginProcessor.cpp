@@ -102,3 +102,39 @@ const double fs = sampleRate > 0.0 ? sampleRate : 44100.0;
             a2 = (A + 1.0) + (A - 1.0) * cosw - 2.0 * sqrtA * alpha;
             break;
         }
+
+case BandType::peak:
+        {
+            b0 = 1.0 + alpha * A;
+            b1 = -2.0 * cosw;
+            b2 = 1.0 - alpha * A;
+            a0 = 1.0 + alpha / A;
+            a1 = -2.0 * cosw;
+            a2 = 1.0 - alpha / A;
+            break;
+        }
+
+        case BandType::highShelf:
+        {
+            const double sqrtA = std::sqrt (A);
+
+            b0 = A * ((A + 1.0) + (A - 1.0) * cosw + 2.0 * sqrtA * alpha);
+            b1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cosw);
+            b2 = A * ((A + 1.0) + (A - 1.0) * cosw - 2.0 * sqrtA * alpha);
+            a0 = (A + 1.0) - (A - 1.0) * cosw + 2.0 * sqrtA * alpha;
+            a1 = 2.0 * ((A - 1.0) - (A + 1.0) * cosw);
+            a2 = (A + 1.0) - (A - 1.0) * cosw - 2.0 * sqrtA * alpha;
+            break;
+        }
+
+        case BandType::lowPass:
+        {
+            b0 = (1.0 - cosw) * 0.5;
+            b1 = 1.0 - cosw;
+            b2 = b0;
+            a0 = 1.0 + alpha;
+            a1 = -2.0 * cosw;
+            a2 = 1.0 - alpha;
+            break;
+        }
+    }
