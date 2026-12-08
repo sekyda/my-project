@@ -398,5 +398,73 @@ void EightBandEQAudioProcessorEditor::drawHandles (juce::Graphics& g,
         const auto colour = bandColours[(size_t) i];
         const bool selected = (i == selectedBand);
         const auto radius = (selected ? 9.0f : 7.0f) * scale;
+        if (selected)
+        {
+            g.setColour (colour.withAlpha (0.18f));
+            g.fillEllipse (juce::Rectangle<float> (radius * 3.4f, radius * 3.4f).withCentre (position));
 
+            g.setColour (colour.withAlpha (0.6f));
+            g.drawEllipse (juce::Rectangle<float> (radius * 2.3f, radius * 2.3f).withCentre (position),
+                           1.2f);
+        }
+
+        g.setColour (juce::Colour (0xff0c0e14));
+        g.fillEllipse (juce::Rectangle<float> (radius * 2.0f, radius * 2.0f).withCentre (position));
+
+        g.setColour (colour);
+        g.fillEllipse (juce::Rectangle<float> (radius * 1.6f, radius * 1.6f).withCentre (position));
+
+        g.setColour (juce::Colour (0xff0c0e14));
+        g.setFont (makeFont (juce::jmax (9.0f, 10.0f * scale), true));
+        g.drawText (juce::String (i + 1),
+                    juce::Rectangle<float> (radius * 1.6f, radius * 1.6f)
+                        .withCentre (position).toNearestInt(),
+                    juce::Justification::centred);
+    }
+
+    const auto frequency = processorRef.apvts.getRawParameterValue (ParamIDs::freq (selectedBand))->load();
+    const auto gainDb = processorRef.apvts.getRawParameterValue (ParamIDs::gain (selectedBand))->load();
+    const auto q = processorRef.apvts.getRawParameterValue (ParamIDs::q (selectedBand))->load();
+    const auto type = EightBandEQAudioProcessor::getBandType (selectedBand);
+
+    juce::String readout = formatFrequency (frequency);
+
+    if (bandHasGain (type))
+    {
+        const juce::String gainText = (gainDb > 0.0f ? "+" : "") + juce::String (gainDb, 1) + " dB";
+        readout = readout + "   " + gainText;
+    }
+
+    readout = readout + "   Q " + juce::String (q, 2);
+
+    const auto bubble = juce::Rectangle<float> (
+        plot.getRight() - 250.0f * scale - 10.0f * scale,
+        plot.getY() + 10.0f * scale,
+        250.0f * scale,
+        24.0f * scale);
+
+    g.setColour (juce::Colour (0xff0c0e14).withAlpha (0.82f));
+    g.fillRoundedRectangle (bubble, 6.0f * scale);
+
+    g.setColour (bandColours[(size_t) selectedBand].withAlpha (0.55f));
+    g.drawRoundedRectangle (bubble, 6.0f * scale, 1.0f);
+
+    g.setColour (juce::Colour (0xffe2e8f0));
+    g.setFont (makeFont (11.0f * scale, true));
+    g.drawText (readout, bubble.toNearestInt(), juce::Justification::centred);
+}
+
+void EightBandEQAudioProcessorEditor::resized()
+{
+    auto bounds = getLocalBounds().toFloat();
+    const auto scale = getUiScale();
+    const auto panelHeight = juce::jlimit (118.0f, 175.0f, bounds.getHeight() * 0.27f);
+
+    auto panel = bounds.removeFromBottom (panelHeight)
+                       .reduced (20.0f * scale, 10.0f * scale);
+
+    auto infoArea = panel.removeFromLeft (panel.getWidth() * 0.28f);
+    bandLabel.setBounds (infoArea.toNearestInt().reduced (juce::roundToInt (4.0f * scale), 0));
+
+    const auto knobWidth = panel.getWidth() / 4.0f;
 
