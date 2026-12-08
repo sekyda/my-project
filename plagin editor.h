@@ -33,3 +33,13 @@ private:
     void beginGestures (int band);
     void endGestures (int band);
     void setParameterValue (const juce::String& parameterID, float value);
+
+    juce::Rectangle<float> getPlotBounds() const;
+    float getUiScale() const;
+    juce::Point<float> getHandlePosition (int band) const;
+    int findBandAt (juce::Point<float> position, float maxDistance) const;
+
+    void drawHeader (juce::Graphics&) const;
+    void drawGrid (juce::Graphics&, juce::Rectangle<float> plot) const;
+    void drawCurve (juce::Graphics&, juce::Rectangle<float> plot) const;
+    void drawHandles (juce::Graphics&, juce::Rectangle<float> plot) const;
