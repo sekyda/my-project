@@ -468,3 +468,33 @@ void EightBandEQAudioProcessorEditor::resized()
 
     const auto knobWidth = panel.getWidth() / 4.0f;
 
+    for (auto* knob : { &frequencyKnob, &gainKnob, &qKnob, &outputKnob })
+    {
+        auto area = panel.removeFromLeft (knobWidth);
+
+        knob->label.setBounds (area.removeFromTop (18.0f * scale).toNearestInt());
+        knob->slider.setBounds (area.toNearestInt().reduced (juce::roundToInt (8.0f * scale), 0));
+    }
+}
+
+void EightBandEQAudioProcessorEditor::mouseDown (const juce::MouseEvent& event)
+{
+    if (event.mods.isPopupMenu())
+        return;
+
+    const auto hit = findBandAt (event.position, 20.0f * getUiScale());
+
+    if (hit >= 0)
+    {
+        setSelectedBand (hit, true);
+
+        dragging = true;
+        gestureBand = hit;
+        beginGestures (hit);
+
+        repaint();
+    }
+}
+
+void EightBandEQAudioProcessorEditor::mouseDrag (const juce::MouseEvent& event)
+
