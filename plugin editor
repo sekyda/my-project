@@ -27,4 +27,34 @@ namespace
 
     juce::Font makeFont (float height, bool bold = false)
     {
-        const auto font = juce::Font (juce::FontOptions (height));
+        const auto font = juce::Font (juce::FontOptions (height));return bold ? font.boldened() : font;
+    }
+
+    bool bandHasGain (BandType type) noexcept
+    {
+        return type == BandType::lowShelf
+            || type == BandType::peak
+            || type == BandType::highShelf;
+    }
+
+    juce::String formatFrequency (float hz)
+    {
+        if (hz >= 1000.0f)
+        {
+            const auto kHz = hz / 1000.0f;
+            return juce::String (kHz, kHz < 10.0f ? 2 : 1) + " kHz";
+        }
+
+        return juce::String (juce::roundToInt (hz)) + " Hz";
+    }
+}
+
+EightBandEQAudioProcessorEditor::EightBandEQAudioProcessorEditor (EightBandEQAudioProcessor& p)
+    : AudioProcessorEditor (&p),
+      processorRef (p)
+{
+    setOpaque (true);
+    setResizable (true, true);
+    setResizeLimits (760, 480, 1300, 820);
+    setSize (900, 560);
+
