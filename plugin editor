@@ -57,4 +57,34 @@ EightBandEQAudioProcessorEditor::EightBandEQAudioProcessorEditor (EightBandEQAud
     setResizable (true, true);
     setResizeLimits (760, 480, 1300, 820);
     setSize (900, 560);
+auto configureKnob = [this] (Knob& knob, const juce::String& title)
+    {
+        addAndMakeVisible (knob.slider);
+
+        knob.slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+        knob.slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 78, 18);
+        knob.slider.setColour (juce::Slider::rotarySliderFillColourId,    juce::Colour (0xff67e8f9));
+        knob.slider.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff2b3242));
+        knob.slider.setColour (juce::Slider::thumbColourId,               juce::Colour (0xffe2e8f0));
+        knob.slider.setColour (juce::Slider::textBoxTextColourId,         juce::Colour (0xffcbd5e1));
+        knob.slider.setColour (juce::Slider::textBoxBackgroundColourId,   juce::Colours::transparentBlack);
+        knob.slider.setColour (juce::Slider::textBoxOutlineColourId,      juce::Colours::transparentBlack);
+        knob.slider.setColour (juce::Slider::textBoxHighlightColourId,    juce::Colour (0xff67e8f9).withAlpha (0.25f));
+
+        addAndMakeVisible (knob.label);
+        knob.label.setText (title, juce::dontSendNotification);
+        knob.label.setJustificationType (juce::Justification::centred);
+        knob.label.setFont (makeFont (11.0f, true));
+        knob.label.setColour (juce::Label::textColourId, juce::Colour (0xff8b93a7));
+    };
+
+    configureKnob (frequencyKnob, "FREQUENCY");
+    configureKnob (gainKnob,      "GAIN");
+    configureKnob (qKnob,         "Q");
+    configureKnob (outputKnob,    "OUTPUT");
+
+    gainKnob.slider.setTextValueSuffix (" dB");
+    outputKnob.slider.setTextValueSuffix (" dB");
+
+    addAndMakeVisible (bandLabel);
 
