@@ -13,3 +13,20 @@ namespace ParamIDs
     inline juce::String output()          { return "output"; }
 }
 
+class EightBandEQAudioProcessor : public juce::AudioProcessor
+{
+public:
+
+    enum class BandType
+    {
+        highPass,
+        lowShelf,
+        peak,
+        highShelf,
+        lowPass
+    };
+
+    static constexpr int numBands = 8;
+
+    static BandType getBandType (int bandIndex) noexcept;
+    static juce::String getBandName (int bandIndex);
