@@ -1,0 +1,30 @@
+#include "PluginEditor.h"
+
+#include <array>
+#include <cmath>
+#include <iterator>
+
+namespace
+{
+    using BandType = EightBandEQAudioProcessor::BandType;
+
+    constexpr float minPlotDb = -24.0f;
+    constexpr float maxPlotDb = 24.0f;
+    constexpr float minPlotHz = 20.0f;
+    constexpr float maxPlotHz = 20000.0f;
+
+    const std::array<juce::Colour, EightBandEQAudioProcessor::numBands> bandColours
+    {
+        juce::Colour (0xfff472b6),
+        juce::Colour (0xfffb923c),
+        juce::Colour (0xfffacc15),
+        juce::Colour (0xff4ade80),
+        juce::Colour (0xff2dd4bf),
+        juce::Colour (0xff60a5fa),
+        juce::Colour (0xffa78bfa),
+        juce::Colour (0xfff87171)
+    };
+
+    juce::Font makeFont (float height, bool bold = false)
+    {
+        const auto font = juce::Font (juce::FontOptions (height));
