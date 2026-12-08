@@ -497,4 +497,25 @@ void EightBandEQAudioProcessorEditor::mouseDown (const juce::MouseEvent& event)
 }
 
 void EightBandEQAudioProcessorEditor::mouseDrag (const juce::MouseEvent& event)
+{
+    if (! dragging || gestureBand < 0)
+        return;
+
+    const auto plot = getPlotBounds();
+
+    setParameterValue (ParamIDs::freq (gestureBand),
+                       frequencyFromX (event.position.x, plot));
+
+    if (bandHasGain (EightBandEQAudioProcessor::getBandType (gestureBand)))
+        setParameterValue (ParamIDs::gain (gestureBand),
+                           dbFromY (event.position.y, plot));
+
+    repaint();
+}
+
+void EightBandEQAudioProcessorEditor::mouseUp (const juce::MouseEvent&)
+{
+    if (gestureBand >= 0)
+    {
+        endGestures (gestureBand);
 
