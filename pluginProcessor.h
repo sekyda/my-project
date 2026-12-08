@@ -63,3 +63,40 @@ public:
     float getResponseDb (float frequencyHz) const;
 
     juce::AudioProcessorValueTreeState apvts;
+
+private:
+
+    struct BiquadCoefficients
+    {
+        float b0 = 1.0f, b1 = 0.0f, b2 = 0.0f, a1 = 0.0f, a2 = 0.0f;
+    };
+
+    static BiquadCoefficients makeCoefficients (BandType type,
+                                                double sampleRate,
+                                                float frequency,
+                                                float gainDb,
+                                                float q);
+
+    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+    struct BandState
+    {
+        BandType type = BandType::peak;
+
+        juce::SmoothedValue<float> frequency { 1000.0f };
+        juce::SmoothedValue<float> gainDb    { 0.0f };
+        juce::SmoothedValue<float> q         { 1.0f };
+
+        BiquadCoefficients coeffs;
+
+        float z1[2] { 0.0f, 0.0f };
+        float z2[2] { 0.0f, 0.0f };
+
+        void updateCoefficients (double sampleRate) noexcept;
+        float processSample (int channel, float input) noexcept;
+
+        bool isSmoothing() const noexcept
+        {
+            return frequency.isSmoothing() || gainDb.isSmoothing() || q.isSmoothing();
+        }
+    };
