@@ -225,3 +225,35 @@ EightBandEQAudioProcessor::createParameterLayout()
             prefix + "Gain",
             juce::NormalisableRange<float> (minGainDb, maxGainDb, 0.01f),
             0.0f));
+
+        params.push_back (std::make_unique<juce::AudioParameterFloat> (
+            juce::ParameterID { ParamIDs::q (i), 1 },
+            prefix + "Q",
+            qRange,
+            defaultQs[(size_t) i],
+            qAttributes));
+    }
+
+    params.push_back (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { ParamIDs::output(), 1 },
+        "Output Gain",
+        juce::NormalisableRange<float> (minGainDb, maxGainDb, 0.01f),
+        0.0f));
+
+    return { params.begin(), params.end() };
+}
+
+EightBandEQAudioProcessor::EightBandEQAudioProcessor()
+    : AudioProcessor (BusesProperties()
+                          .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
+                          .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+      apvts (*this, nullptr, "EQ_STATE", createParameterLayout())
+{
+    for (int i = 0; i < numBands; ++i)
+    {
+        bands[(size_t) i].type = getBandType (i);
+
+        freqParams[(size_t) i] = apvts.getRawParameterValue (ParamIDs::freq (i));
+        gainParams[(size_t) i] = apvts.getRawParameterValue (ParamIDs::gain (i));
+        qParams[(size_t) i]    = apvts.getRawParameterValue (ParamIDs::q (i));
+    }
