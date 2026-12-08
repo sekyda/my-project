@@ -400,3 +400,28 @@ float EightBandEQAudioProcessor::getResponseDb (float frequencyHz) const
 
         magnitude *= std::abs (numerator / denominator);
     }
+ return (float) juce::Decibels::gainToDecibels (magnitude, -120.0);
+}
+
+juce::AudioProcessorEditor* EightBandEQAudioProcessor::createEditor()
+{
+    return new EightBandEQAudioProcessorEditor (*this);
+}
+
+void EightBandEQAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+{
+    if (auto xml = apvts.copyState().createXml())
+        copyXmlToBinary (*xml, destData);
+}
+
+void EightBandEQAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    if (auto xml = getXmlFromBinary (data, sizeInBytes))
+        if (xml->hasTagName (apvts.state.getType()))
+            apvts.replaceState (juce::ValueTree::fromXml (*xml));
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+{
+    return new EightBandEQAudioProcessor();
+}
