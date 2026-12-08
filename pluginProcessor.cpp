@@ -138,3 +138,33 @@ case BandType::peak:
             break;
         }
     }
+
+const double inverseA0 = 1.0 / a0;
+
+    result.b0 = (float) (b0 * inverseA0);
+    result.b1 = (float) (b1 * inverseA0);
+    result.b2 = (float) (b2 * inverseA0);
+    result.a1 = (float) (a1 * inverseA0);
+    result.a2 = (float) (a2 * inverseA0);
+
+    return result;
+}
+
+void EightBandEQAudioProcessor::BandState::updateCoefficients (double sampleRate) noexcept
+{
+    coeffs = EightBandEQAudioProcessor::makeCoefficients (type,
+                                                          sampleRate,
+                                                          frequency.getCurrentValue(),
+                                                          gainDb.getCurrentValue(),
+                                                          q.getCurrentValue());
+}
+
+float EightBandEQAudioProcessor::BandState::processSample (int channel, float input) noexcept
+{
+    const auto output = coeffs.b0 * input + z1[channel];
+
+    z1[channel] = coeffs.b1 * input - coeffs.a1 * output + z2[channel];
+    z2[channel] = coeffs.b2 * input - coeffs.a2 * output;
+
+    return output;
+}
