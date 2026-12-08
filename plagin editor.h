@@ -55,3 +55,15 @@ private:
     juce::Label bandLabel;
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
+std::unique_ptr<SliderAttachment> frequencyAttachment;
+    std::unique_ptr<SliderAttachment> gainAttachment;
+    std::unique_ptr<SliderAttachment> qAttachment;
+    std::unique_ptr<SliderAttachment> outputAttachment;
+
+    int selectedBand = 2;
+    int gestureBand = -1;
+    bool dragging = false;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (EightBandEQAudioProcessorEditor)
+};
+
