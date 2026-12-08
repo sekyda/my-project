@@ -137,4 +137,44 @@ void EightBandEQAudioProcessorEditor::setSelectedBand (int newBand, bool retarge
     repaint();
 }
 
+void EightBandEQAudioProcessorEditor::beginGestures (int band)
+{
+    for (const auto& id : { ParamIDs::freq (band), ParamIDs::gain (band), ParamIDs::q (band) })
+        if (auto* parameter = processorRef.apvts.getParameter (id))
+            parameter->beginChangeGesture();
+}
+
+void EightBandEQAudioProcessorEditor::endGestures (int band)
+{
+    for (const auto& id : { ParamIDs::freq (band), ParamIDs::gain (band), ParamIDs::q (band) })
+        if (auto* parameter = processorRef.apvts.getParameter (id))
+            parameter->endChangeGesture();
+}
+
+void EightBandEQAudioProcessorEditor::setParameterValue (const juce::String& parameterID, float value)
+{
+    if (auto* parameter = processorRef.apvts.getParameter (parameterID))
+        parameter->setValueNotifyingHost (parameter->convertTo0to1 (value));
+}
+
+float EightBandEQAudioProcessorEditor::getUiScale() const
+{
+    return juce::jlimit (0.82f, 1.35f, (float) getWidth() / 900.0f);
+}
+
+juce::Rectangle<float> EightBandEQAudioProcessorEditor::getPlotBounds() const
+{
+    auto bounds = getLocalBounds().toFloat();
+    const auto scale = getUiScale();
+    const auto panelHeight = juce::jlimit (118.0f, 175.0f, bounds.getHeight() * 0.27f);
+
+    bounds.removeFromBottom (panelHeight);
+
+    return bounds.reduced (16.0f * scale, 0.0f)
+                 .withTrimmedTop (50.0f * scale)
+                 .withTrimmedBottom (12.0f * scale);
+}
+
+float EightBandEQAudioProcessorEditor::xFromFrequency (float frequency, juce::Rectangle<float> plot)
+{
 
