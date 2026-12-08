@@ -367,3 +367,13 @@ for (int sample = 0; sample < numSamples; ++sample)
 }
 
 float EightBandEQAudioProcessor::getResponseDb (float frequencyHz) const
+{
+    const auto fs = currentSampleRate.load (std::memory_order_relaxed);
+
+    const auto omega = 2.0 * juce::MathConstants<double>::pi
+                     * (double) frequencyHz / fs;
+
+    const std::complex<double> z  = std::polar (1.0, -omega);
+    const std::complex<double> z2 = z * z;
+
+    double magnitude = 1.0;
