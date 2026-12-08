@@ -28,3 +28,38 @@ namespace
     constexpr int coefficientUpdateInterval = 16;
 }
 
+EightBandEQAudioProcessor::BandType EightBandEQAudioProcessor::getBandType (int bandIndex) noexcept
+{
+    switch (bandIndex)
+    {
+        case 0:  return BandType::highPass;
+        case 1:  return BandType::lowShelf;
+        case 6:  return BandType::highShelf;
+        case 7:  return BandType::lowPass;
+        default: return BandType::peak;
+    }
+}
+
+juce::String EightBandEQAudioProcessor::getBandName (int bandIndex)
+{
+    switch (getBandType (bandIndex))
+    {
+        case BandType::highPass:  return "High-pass";
+        case BandType::lowShelf:  return "Low shelf";
+        case BandType::peak:      return "Peak";
+        case BandType::highShelf: return "High shelf";
+        case BandType::lowPass:   return "Low-pass";
+    }
+
+    jassertfalse;
+    return {};
+}
+
+EightBandEQAudioProcessor::BiquadCoefficients
+EightBandEQAudioProcessor::makeCoefficients (BandType type,
+                                             double sampleRate,
+                                             float frequency,
+                                             float gainDb,
+                                             float q)
+{
+    BiquadCoefficients result;
