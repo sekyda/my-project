@@ -257,3 +257,43 @@ EightBandEQAudioProcessor::EightBandEQAudioProcessor()
         gainParams[(size_t) i] = apvts.getRawParameterValue (ParamIDs::gain (i));
         qParams[(size_t) i]    = apvts.getRawParameterValue (ParamIDs::q (i));
     }
+
+    outputParam = apvts.getRawParameterValue (ParamIDs::output());
+
+    jassert (outputParam != nullptr);
+}
+
+void EightBandEQAudioProcessor::prepareToPlay (double newSampleRate, int)
+{
+    currentSampleRate.store (newSampleRate, std::memory_order_relaxed);
+
+    for (int i = 0; i < numBands; ++i)
+    {
+        auto& band = bands[(size_t) i];
+
+        band.frequency.reset (newSampleRate, parameterSmoothingSeconds);
+        band.gainDb.reset    (newSampleRate, parameterSmoothingSeconds);
+        band.q.reset         (newSampleRate, parameterSmoothingSeconds);
+
+        band.frequency.setCurrentAndTargetValue (freqParams[(size_t) i]->load());
+        band.gainDb.setCurrentAndTargetValue    (gainParams[(size_t) i]->load());
+        band.q.setCurrentAndTargetValue         (qParams[(size_t) i]->load());
+
+        band.coeffs = makeCoefficients (band.type,
+                                        newSampleRate,
+                                        band.frequency.getCurrentValue(),
+                                        band.gainDb.getCurrentValue(),
+                                        band.q.getCurrentValue());
+
+        band.z1[0] = band.z1[1] = 0.0f;
+        band.z2[0] = band.z2[1] = 0.0f;
+    }
+
+    outputGain.reset (newSampleRate, parameterSmoothingSeconds);
+    outputGain.setCurrentAndTargetValue (
+        juce::Decibels::decibelsToGain (outputParam->load()));
+}
+
+bool EightBandEQAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+{
+    const auto& outputSet = layouts.getMainOutputChannelSet();
