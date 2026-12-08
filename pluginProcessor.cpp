@@ -377,3 +377,4 @@ float EightBandEQAudioProcessor::getResponseDb (float frequencyHz) const
     const std::complex<double> z2 = z * z;
 
     double magnitude = 1.0;
+
