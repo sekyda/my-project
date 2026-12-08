@@ -87,4 +87,54 @@ auto configureKnob = [this] (Knob& knob, const juce::String& title)
     outputKnob.slider.setTextValueSuffix (" dB");
 
     addAndMakeVisible (bandLabel);
+ bandLabel.setFont (makeFont (14.0f, true));
+    bandLabel.setJustificationType (juce::Justification::centredLeft);
+
+    outputAttachment = std::make_unique<SliderAttachment> (
+        processorRef.apvts, ParamIDs::output(), outputKnob.slider);
+
+    setSelectedBand (2, true);
+
+    startTimerHz (30);
+}
+
+EightBandEQAudioProcessorEditor::~EightBandEQAudioProcessorEditor()
+{
+    stopTimer();
+}
+
+void EightBandEQAudioProcessorEditor::setSelectedBand (int newBand, bool retargetSliders)
+{
+    selectedBand = juce::jlimit (0, EightBandEQAudioProcessor::numBands - 1, newBand);
+
+    const auto type = EightBandEQAudioProcessor::getBandType (selectedBand);
+
+    bandLabel.setText ("BAND " + juce::String (selectedBand + 1)
+                           + "  |  " + EightBandEQAudioProcessor::getBandName (selectedBand).toUpperCase(),
+                       juce::dontSendNotification);
+    bandLabel.setColour (juce::Label::textColourId, bandColours[(size_t) selectedBand]);
+
+    if (retargetSliders)
+    {
+        frequencyAttachment.reset();
+        gainAttachment.reset();
+        qAttachment.reset();
+
+        frequencyAttachment = std::make_unique<SliderAttachment> (
+            processorRef.apvts, ParamIDs::freq (selectedBand), frequencyKnob.slider);
+        gainAttachment = std::make_unique<SliderAttachment> (
+            processorRef.apvts, ParamIDs::gain (selectedBand), gainKnob.slider);
+        qAttachment = std::make_unique<SliderAttachment> (
+            processorRef.apvts, ParamIDs::q (selectedBand), qKnob.slider);
+
+        const bool hasGain = bandHasGain (type);
+
+        gainKnob.slider.setEnabled (hasGain);
+        gainKnob.slider.setAlpha (hasGain ? 1.0f : 0.3f);
+        gainKnob.label.setAlpha (hasGain ? 1.0f : 0.3f);
+    }
+
+    repaint();
+}
+
 
