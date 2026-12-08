@@ -378,3 +378,25 @@ float EightBandEQAudioProcessor::getResponseDb (float frequencyHz) const
 
     double magnitude = 1.0;
 
+
+    for (int i = 0; i < numBands; ++i)
+    {
+        const auto coefficients = makeCoefficients (
+            getBandType (i),
+            fs,
+            freqParams[(size_t) i]->load (std::memory_order_relaxed),
+            gainParams[(size_t) i]->load (std::memory_order_relaxed),
+            qParams[(size_t) i]->load (std::memory_order_relaxed));
+
+        const std::complex<double> numerator =
+            (double) coefficients.b0
+            + (double) coefficients.b1 * z
+            + (double) coefficients.b2 * z2;
+
+        const std::complex<double> denominator =
+            1.0
+            + (double) coefficients.a1 * z
+            + (double) coefficients.a2 * z2;
+
+        magnitude *= std::abs (numerator / denominator);
+    }
