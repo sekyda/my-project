@@ -63,3 +63,42 @@ EightBandEQAudioProcessor::makeCoefficients (BandType type,
                                              float q)
 {
     BiquadCoefficients result;
+
+const double fs = sampleRate > 0.0 ? sampleRate : 44100.0;
+    const double f  = juce::jlimit (10.0, fs * 0.49, (double) frequency);
+    const double qq = juce::jmax (0.05, (double) q);
+    const double A  = std::pow (10.0, (double) gainDb / 40.0);
+
+    const double w0     = 2.0 * juce::MathConstants<double>::pi * f / fs;
+    const double cosw   = std::cos (w0);
+    const double sinw   = std::sin (w0);
+    const double alpha  = sinw / (2.0 * qq);
+
+    double b0 = 1.0, b1 = 0.0, b2 = 0.0;
+    double a0 = 1.0, a1 = 0.0, a2 = 0.0;
+
+    switch (type)
+    {
+        case BandType::highPass:
+        {
+            b0 = (1.0 + cosw) * 0.5;
+            b1 = -(1.0 + cosw);
+            b2 = b0;
+            a0 = 1.0 + alpha;
+            a1 = -2.0 * cosw;
+            a2 = 1.0 - alpha;
+            break;
+        }
+
+        case BandType::lowShelf:
+        {
+            const double sqrtA = std::sqrt (A);
+
+            b0 = A * ((A + 1.0) - (A - 1.0) * cosw + 2.0 * sqrtA * alpha);
+            b1 = 2.0 * A * ((A - 1.0) - (A + 1.0) * cosw);
+            b2 = A * ((A + 1.0) - (A - 1.0) * cosw - 2.0 * sqrtA * alpha);
+            a0 = (A + 1.0) + (A - 1.0) * cosw + 2.0 * sqrtA * alpha;
+            a1 = -2.0 * ((A - 1.0) + (A + 1.0) * cosw);
+            a2 = (A + 1.0) + (A - 1.0) * cosw - 2.0 * sqrtA * alpha;
+            break;
+        }
