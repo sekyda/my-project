@@ -30,3 +30,16 @@ public:
 
     static BandType getBandType (int bandIndex) noexcept;
     static juce::String getBandName (int bandIndex);
+
+ EightBandEQAudioProcessor();
+    ~EightBandEQAudioProcessor() override = default;
+
+    void prepareToPlay (double newSampleRate, int samplesPerBlock) override;
+    void releaseResources() override {}
+
+    bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
+
+    void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+
+    juce::AudioProcessorEditor* createEditor() override;
+    bool hasEditor() const override { return true; }
