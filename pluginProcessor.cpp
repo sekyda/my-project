@@ -331,3 +331,39 @@ void EightBandEQAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 
     const auto sampleRate = currentSampleRate.load (std::memory_order_relaxed);
     int samplesUntilCoefficientUpdate = 0;
+
+for (int sample = 0; sample < numSamples; ++sample)
+    {
+        if (samplesUntilCoefficientUpdate == 0)
+        {
+            for (auto& band : bands)
+            {
+                if (band.isSmoothing())
+                {
+                    band.frequency.skip (coefficientUpdateInterval);
+                    band.gainDb.skip    (coefficientUpdateInterval);
+                    band.q.skip         (coefficientUpdateInterval);
+                    band.updateCoefficients (sampleRate);
+                }
+            }
+
+            samplesUntilCoefficientUpdate = coefficientUpdateInterval;
+        }
+
+        --samplesUntilCoefficientUpdate;
+
+        const auto gain = outputGain.getNextValue();
+
+        for (int channel = 0; channel < numChannels; ++channel)
+        {
+            auto x = buffer.getSample (channel, sample);
+
+            for (auto& band : bands)
+                x = band.processSample (channel, x);
+
+            buffer.setSample (channel, sample, x * gain);
+        }
+    }
+}
+
+float EightBandEQAudioProcessor::getResponseDb (float frequencyHz) const
