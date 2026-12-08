@@ -100,3 +100,17 @@ private:
             return frequency.isSmoothing() || gainDb.isSmoothing() || q.isSmoothing();
         }
     };
+
+std::array<BandState, numBands> bands;
+
+    juce::SmoothedValue<float> outputGain { 1.0f };
+
+    std::array<std::atomic<float>*, numBands> freqParams {};
+    std::array<std::atomic<float>*, numBands> gainParams {};
+    std::array<std::atomic<float>*, numBands> qParams {};
+    std::atomic<float>* outputParam = nullptr;
+
+    std::atomic<double> currentSampleRate { 44100.0 };
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (EightBandEQAudioProcessor)
+};
