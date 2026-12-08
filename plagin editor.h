@@ -20,3 +20,16 @@ public:
     void mouseDoubleClick (const juce::MouseEvent&) override;
 
 private:
+
+    struct Knob
+    {
+        juce::Slider slider;
+        juce::Label label;
+    };
+
+    void timerCallback() override { repaint(); }
+
+    void setSelectedBand (int newBand, bool retargetSliders);
+    void beginGestures (int band);
+    void endGestures (int band);
+    void setParameterValue (const juce::String& parameterID, float value);
