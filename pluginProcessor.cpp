@@ -297,3 +297,37 @@ void EightBandEQAudioProcessor::prepareToPlay (double newSampleRate, int)
 bool EightBandEQAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto& outputSet = layouts.getMainOutputChannelSet();
+if (outputSet != juce::AudioChannelSet::mono()
+        && outputSet != juce::AudioChannelSet::stereo())
+        return false;
+
+    return layouts.getMainInputChannelSet() == outputSet;
+}
+
+void EightBandEQAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
+                                              juce::MidiBuffer&)
+{
+    juce::ScopedNoDenormals noDenormals;
+
+    const int numSamples  = buffer.getNumSamples();
+    const int numChannels = juce::jmin (buffer.getNumChannels(), 2);
+
+    for (int channel = numChannels; channel < buffer.getNumChannels(); ++channel)
+        buffer.clear (channel, 0, numSamples);
+
+    if (numSamples == 0 || numChannels == 0)
+        return;
+
+    for (int i = 0; i < numBands; ++i)
+    {
+        auto& band = bands[(size_t) i];
+
+        band.frequency.setTargetValue (freqParams[(size_t) i]->load());
+        band.gainDb.setTargetValue    (gainParams[(size_t) i]->load());
+        band.q.setTargetValue         (qParams[(size_t) i]->load());
+    }
+
+    outputGain.setTargetValue (juce::Decibels::decibelsToGain (outputParam->load()));
+
+    const auto sampleRate = currentSampleRate.load (std::memory_order_relaxed);
+    int samplesUntilCoefficientUpdate = 0;
