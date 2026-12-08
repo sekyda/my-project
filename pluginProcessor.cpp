@@ -200,3 +200,28 @@ EightBandEQAudioProcessor::createParameterLayout()
     const auto qAttributes = juce::AudioParameterFloatAttributes()
         .withStringFromValueFunction ([] (float value, int)
         {
+   return juce::String (value, 2);
+        });
+
+    for (int i = 0; i < numBands; ++i)
+    {
+        auto frequencyRange = juce::NormalisableRange<float> (minFrequency, maxFrequency);
+        frequencyRange.setSkewForCentre (1000.0f);
+
+        auto qRange = juce::NormalisableRange<float> (minQ, maxQ);
+        qRange.setSkewForCentre (0.7f);
+
+        const auto prefix = "Band " + juce::String (i + 1) + " ";
+
+        params.push_back (std::make_unique<juce::AudioParameterFloat> (
+            juce::ParameterID { ParamIDs::freq (i), 1 },
+            prefix + "Frequency",
+            frequencyRange,
+            defaultFrequencies[(size_t) i],
+            frequencyAttributes));
+
+        params.push_back (std::make_unique<juce::AudioParameterFloat> (
+            juce::ParameterID { ParamIDs::gain (i), 1 },
+            prefix + "Gain",
+            juce::NormalisableRange<float> (minGainDb, maxGainDb, 0.01f),
+            0.0f));
