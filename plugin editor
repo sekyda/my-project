@@ -518,4 +518,45 @@ void EightBandEQAudioProcessorEditor::mouseUp (const juce::MouseEvent&)
     if (gestureBand >= 0)
     {
         endGestures (gestureBand);
+gestureBand = -1;
+    }
+
+    dragging = false;
+}
+
+void EightBandEQAudioProcessorEditor::mouseWheelMove (const juce::MouseEvent& event,
+                                                      const juce::MouseWheelDetails& wheel)
+{
+    const auto hit = findBandAt (event.position, 24.0f * getUiScale());
+
+    if (hit < 0)
+        return;
+
+    auto* parameter = processorRef.apvts.getParameter (ParamIDs::q (hit));
+
+    if (parameter == nullptr)
+        return;
+
+    const auto currentQ = parameter->convertFrom0to1 (parameter->getValue());
+    const auto factor = std::pow (2.0f, wheel.deltaY * 3.0f);
+
+    setParameterValue (ParamIDs::q (hit), juce::jlimit (0.1f, 10.0f, currentQ * factor));
+}
+
+void EightBandEQAudioProcessorEditor::mouseDoubleClick (const juce::MouseEvent& event)
+{
+    const auto hit = findBandAt (event.position, 20.0f * getUiScale());
+
+    if (hit < 0 || ! bandHasGain (EightBandEQAudioProcessor::getBandType (hit)))
+        return;
+
+    if (auto* parameter = processorRef.apvts.getParameter (ParamIDs::gain (hit)))
+    {
+        parameter->beginChangeGesture();
+        parameter->setValueNotifyingHost (parameter->convertTo0to1 (0.0f));
+        parameter->endChangeGesture();
+    }
+
+    repaint();
+}
 
