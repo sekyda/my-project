@@ -12,3 +12,4 @@ namespace ParamIDs
     inline juce::String q      (int band) { return "q"    + juce::String (band); }
     inline juce::String output()          { return "output"; }
 }
+
