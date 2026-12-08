@@ -43,3 +43,15 @@ private:
     void drawGrid (juce::Graphics&, juce::Rectangle<float> plot) const;
     void drawCurve (juce::Graphics&, juce::Rectangle<float> plot) const;
     void drawHandles (juce::Graphics&, juce::Rectangle<float> plot) const;
+
+    static float xFromFrequency (float frequency, juce::Rectangle<float> plot);
+    static float frequencyFromX (float x, juce::Rectangle<float> plot);
+    static float yFromDb (float gainDb, juce::Rectangle<float> plot);
+    static float dbFromY (float y, juce::Rectangle<float> plot);
+
+    EightBandEQAudioProcessor& processorRef;
+
+    Knob frequencyKnob, gainKnob, qKnob, outputKnob;
+    juce::Label bandLabel;
+
+    using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
