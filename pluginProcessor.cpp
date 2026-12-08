@@ -168,3 +168,35 @@ float EightBandEQAudioProcessor::BandState::processSample (int channel, float in
 
     return output;
 }
+
+
+juce::AudioProcessorValueTreeState::ParameterLayout
+EightBandEQAudioProcessor::createParameterLayout()
+{
+    std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
+    params.reserve (numBands * 3 + 1);
+
+    const auto frequencyAttributes = juce::AudioParameterFloatAttributes()
+        .withStringFromValueFunction ([] (float value, int)
+        {
+            if (value >= 1000.0f)
+                return juce::String (value / 1000.0f, value < 10000.0f ? 2 : 1) + " kHz";
+
+            return juce::String (juce::roundToInt (value)) + " Hz";
+        })
+        .withValueFromStringFunction ([] (const juce::String& text)
+        {
+            const auto trimmed = text.trim();
+
+            if (trimmed.endsWithIgnoreCase ("khz"))
+                return (float) (trimmed.dropLastCharacters (3).trim().getDoubleValue() * 1000.0);
+
+            if (trimmed.endsWithIgnoreCase ("hz"))
+                return (float) trimmed.dropLastCharacters (2).trim().getDoubleValue();
+
+            return (float) trimmed.getDoubleValue();
+        });
+
+    const auto qAttributes = juce::AudioParameterFloatAttributes()
+        .withStringFromValueFunction ([] (float value, int)
+        {
